@@ -1,8 +1,11 @@
+import { AcceptInvitationUseCase } from '@application/useCases/AcceptInvitationUseCase';
+import { DeclineInvitationUseCase } from '@application/useCases/DeclineInvitationUseCase';
 import { GetAuthSessionUseCase } from '@application/useCases/GetAuthSessionUseCase';
 import { LoginWithEmailUseCase } from '@application/useCases/LoginWithEmailUseCase';
 import { RegisterAccountUseCase } from '@application/useCases/RegisterAccountUseCase';
 import { RequestPasswordResetUseCase } from '@application/useCases/RequestPasswordResetUseCase';
 import { ResolveActiveTenantUseCase } from '@application/useCases/ResolveActiveTenantUseCase';
+import { ResolveInvitationUseCase } from '@application/useCases/ResolveInvitationUseCase';
 import { SwitchLocaleUseCase } from '@application/useCases/SwitchLocaleUseCase';
 import { SwitchTenantUseCase } from '@application/useCases/SwitchTenantUseCase';
 import { ToggleThemeUseCase } from '@application/useCases/ToggleThemeUseCase';
@@ -10,12 +13,14 @@ import { VerifyEmailCodeUseCase } from '@application/useCases/VerifyEmailCodeUse
 import type { ApiPort } from '@domain/ports/ApiPort';
 import type { AuthFlowPort } from '@domain/ports/AuthFlowPort';
 import type { AuthPort } from '@domain/ports/AuthPort';
+import type { InvitationPort } from '@domain/ports/InvitationPort';
 import type { LocaleStoragePort } from '@domain/ports/LocaleStoragePort';
 import type { TenantPort } from '@domain/ports/TenantPort';
 import type { ThemeStoragePort } from '@domain/ports/ThemeStoragePort';
 import { MockApiAdapter } from '@infrastructure/mocks/MockApiAdapter';
 import { MockAuthAdapter } from '@infrastructure/mocks/MockAuthAdapter';
 import { MockAuthFlowAdapter } from '@infrastructure/mocks/MockAuthFlowAdapter';
+import { MockInvitationAdapter } from '@infrastructure/mocks/MockInvitationAdapter';
 import { MockTenantAdapter } from '@infrastructure/mocks/MockTenantAdapter';
 import { BrowserLocaleStorage } from '@infrastructure/storage/BrowserLocaleStorage';
 import { BrowserThemeStorage } from '@infrastructure/storage/BrowserThemeStorage';
@@ -24,6 +29,7 @@ export interface AppContainerOverrides {
   readonly apiPort?: ApiPort;
   readonly authPort?: AuthPort;
   readonly authFlowPort?: AuthFlowPort;
+  readonly invitationPort?: InvitationPort;
   readonly tenantPort?: TenantPort;
   readonly themeStorage?: ThemeStoragePort;
   readonly localeStorage?: LocaleStoragePort;
@@ -34,6 +40,7 @@ export interface AppContainer {
     readonly api: ApiPort;
     readonly auth: AuthPort;
     readonly authFlow: AuthFlowPort;
+    readonly invitation: InvitationPort;
     readonly tenant: TenantPort;
     readonly themeStorage: ThemeStoragePort;
     readonly localeStorage: LocaleStoragePort;
@@ -47,12 +54,16 @@ export interface AppContainer {
   readonly registerAccount: RegisterAccountUseCase;
   readonly requestPasswordReset: RequestPasswordResetUseCase;
   readonly verifyEmailCode: VerifyEmailCodeUseCase;
+  readonly resolveInvitation: ResolveInvitationUseCase;
+  readonly acceptInvitation: AcceptInvitationUseCase;
+  readonly declineInvitation: DeclineInvitationUseCase;
 }
 
 export function createContainer(overrides: AppContainerOverrides = {}): AppContainer {
   const api = overrides.apiPort ?? new MockApiAdapter();
   const auth = overrides.authPort ?? new MockAuthAdapter();
   const authFlow = overrides.authFlowPort ?? new MockAuthFlowAdapter();
+  const invitation = overrides.invitationPort ?? new MockInvitationAdapter();
   const tenant = overrides.tenantPort ?? new MockTenantAdapter();
   const themeStorage = overrides.themeStorage ?? new BrowserThemeStorage();
   const localeStorage = overrides.localeStorage ?? new BrowserLocaleStorage();
@@ -62,6 +73,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
       api,
       auth,
       authFlow,
+      invitation,
       tenant,
       themeStorage,
       localeStorage,
@@ -75,6 +87,9 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
     registerAccount: new RegisterAccountUseCase(authFlow),
     requestPasswordReset: new RequestPasswordResetUseCase(authFlow),
     verifyEmailCode: new VerifyEmailCodeUseCase(authFlow),
+    resolveInvitation: new ResolveInvitationUseCase(invitation),
+    acceptInvitation: new AcceptInvitationUseCase(invitation),
+    declineInvitation: new DeclineInvitationUseCase(invitation),
   };
 }
 

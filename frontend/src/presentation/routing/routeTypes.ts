@@ -1,9 +1,26 @@
+import { USER_ROLES, type UserRole } from '@domain/models/auth';
+import { DEMO_INVITE_TOKENS } from '@infrastructure/mocks/MockInvitationAdapter';
+
 export type AppRoute =
   | { readonly name: 'overview' }
   | { readonly name: 'login' }
   | { readonly name: 'register' }
   | { readonly name: 'forgot-password' }
-  | { readonly name: 'verify-email'; readonly email?: string };
+  | { readonly name: 'verify-email'; readonly email?: string }
+  | { readonly name: 'invite'; readonly token: string }
+  | { readonly name: 'forbidden'; readonly requiredRole?: UserRole };
+
+function isUserRole(value: string | null): value is UserRole {
+  return value !== null && (USER_ROLES as readonly string[]).includes(value);
+}
+
+function safeDecodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment).trim();
+  } catch {
+    return segment.trim();
+  }
+}
 
 export function parseHashRoute(rawHash: string): AppRoute {
   const withoutHash = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
@@ -15,21 +32,36 @@ export function parseHashRoute(rawHash: string): AppRoute {
   const queryIndex = trimmed.indexOf('?');
   const rawPath = queryIndex >= 0 ? trimmed.slice(0, queryIndex) : trimmed;
   const rawQuery = queryIndex >= 0 ? trimmed.slice(queryIndex + 1) : '';
-  const normalizedPath = `/${rawPath.replace(/^\/+|\/+$/g, '').toLowerCase()}`;
+  const cleanedPath = rawPath.replace(/^\/+|\/+$/g, '');
+  const segments = cleanedPath.split('/');
+  const rootSegment = segments[0]?.toLowerCase() ?? '';
   const params = new URLSearchParams(rawQuery);
 
-  if (normalizedPath === '/login') {
+  if (rootSegment === 'login' && segments.length === 1) {
     return { name: 'login' };
   }
-  if (normalizedPath === '/register') {
+  if (rootSegment === 'register' && segments.length === 1) {
     return { name: 'register' };
   }
-  if (normalizedPath === '/forgot-password') {
+  if (rootSegment === 'forgot-password' && segments.length === 1) {
     return { name: 'forgot-password' };
   }
-  if (normalizedPath === '/verify-email') {
+  if (rootSegment === 'verify-email' && segments.length === 1) {
     const emailParam = params.get('email')?.trim();
     return emailParam ? { name: 'verify-email', email: emailParam } : { name: 'verify-email' };
+  }
+  if (rootSegment === 'invite' && segments.length <= 2) {
+    const rawToken = segments[1] ? safeDecodeSegment(segments[1]) : '';
+    return {
+      name: 'invite',
+      token: rawToken || DEMO_INVITE_TOKENS.validMentor,
+    };
+  }
+  if (rootSegment === '403' && segments.length === 1) {
+    const requiredParam = params.get('required')?.trim().toLowerCase() ?? null;
+    return isUserRole(requiredParam)
+      ? { name: 'forbidden', requiredRole: requiredParam }
+      : { name: 'forbidden' };
   }
 
   return { name: 'overview' };
@@ -52,5 +84,9 @@ export function buildHashPath(route: AppRoute): string {
       }
       return '#/verify-email';
     }
+    case 'invite':
+      return `#/invite/${encodeURIComponent(route.token)}`;
+    case 'forbidden':
+      return route.requiredRole ? `#/403?required=${route.requiredRole}` : '#/403';
   }
 }

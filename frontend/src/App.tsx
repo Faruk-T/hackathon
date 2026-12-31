@@ -1,4 +1,6 @@
+import { ForbiddenPage } from '@features/auth/pages/ForbiddenPage';
 import { ForgotPasswordPage } from '@features/auth/pages/ForgotPasswordPage';
+import { InviteAcceptPage } from '@features/auth/pages/InviteAcceptPage';
 import { LoginPage } from '@features/auth/pages/LoginPage';
 import { RegisterPage } from '@features/auth/pages/RegisterPage';
 import { VerifyEmailPage } from '@features/auth/pages/VerifyEmailPage';
@@ -18,6 +20,10 @@ function AppRoutes() {
       return <ForgotPasswordPage />;
     case 'verify-email':
       return <VerifyEmailPage initialEmail={route.email} />;
+    case 'invite':
+      return <InviteAcceptPage token={route.token} />;
+    case 'forbidden':
+      return <ForbiddenPage requiredRole={route.requiredRole} />;
     case 'overview':
     default:
       return <BootstrapOverviewPage />;

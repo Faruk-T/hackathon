@@ -9,11 +9,14 @@ import {
   LogIn,
   MailCheck,
   Scale,
+  ShieldBan,
+  ShieldCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
 import { Button } from 'truncgil-uxigl';
 import type { TranslationKey } from '@infrastructure/i18n/translate';
+import { DEMO_INVITE_TOKENS } from '@infrastructure/mocks/MockInvitationAdapter';
 import { BrandLogo } from '@presentation/components/shared/BrandLogo';
 import { LocaleToggle } from '@presentation/components/shared/LocaleToggle';
 import { TenantSwitcher } from '@presentation/components/shared/TenantSwitcher';
@@ -51,6 +54,18 @@ const AUTH_NAV_ENTRIES: readonly AuthNavEntry[] = [
   { id: 'auth-register', labelKey: 'nav.auth.register', route: { name: 'register' }, icon: <UserPlus size={15} /> },
   { id: 'auth-forgot', labelKey: 'nav.auth.forgot', route: { name: 'forgot-password' }, icon: <KeyRound size={15} /> },
   { id: 'auth-verify', labelKey: 'nav.auth.verify', route: { name: 'verify-email' }, icon: <MailCheck size={15} /> },
+  {
+    id: 'auth-invite',
+    labelKey: 'nav.auth.invite',
+    route: { name: 'invite', token: DEMO_INVITE_TOKENS.validMentor },
+    icon: <ShieldCheck size={15} />,
+  },
+  {
+    id: 'auth-forbidden',
+    labelKey: 'nav.auth.forbidden',
+    route: { name: 'forbidden', requiredRole: 'admin' },
+    icon: <ShieldBan size={15} />,
+  },
 ];
 
 export interface AppShellProps {
