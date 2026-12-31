@@ -1,6 +1,7 @@
 import { CheckCircle2, ClockAlert, ShieldCheck, XCircle } from 'lucide-react';
-import { Alert, Button, Checkbox, Skeleton } from 'truncgil-uxigl';
+import { Alert, Button, Skeleton } from 'truncgil-uxigl';
 import { AuthLayout } from '@features/auth/components/AuthLayout';
+import { InviteDecisionPanel } from '@features/auth/components/InviteDecisionPanel';
 import { InviteDemoSelector } from '@features/auth/components/InviteDemoSelector';
 import { InviteSummaryCard } from '@features/auth/components/InviteSummaryCard';
 import { useInvitationFlow } from '@features/auth/hooks/useInvitationFlow';
@@ -30,7 +31,10 @@ export function InviteAcceptPage({ token }: InviteAcceptPageProps) {
     if (!flow.resolved.ok) {
       const isExpired = flow.resolved.status === 'expired';
       return (
-        <div className="hk-auth-form" data-testid={isExpired ? 'invite-expired-state' : 'invite-invalid-state'}>
+        <div
+          className="hk-auth-form"
+          data-testid={isExpired ? 'invite-expired-state' : 'invite-invalid-state'}
+        >
           {flow.resolved.invitation && <InviteSummaryCard invitation={flow.resolved.invitation} />}
           <EmptyState
             showMascot
@@ -91,86 +95,20 @@ export function InviteAcceptPage({ token }: InviteAcceptPageProps) {
     }
 
     return (
-      <div className="hk-auth-form" data-testid="invite-valid-state">
-        <InviteSummaryCard invitation={invitation} />
-
-        {flow.actionErrorKey && (
-          <Alert
-            tone="danger"
-            variant="tonal"
-            title={t('invite.toast.errorTitle')}
-            description={t(flow.actionErrorKey)}
-          />
-        )}
-
-        <Checkbox
-          id="invite-confirm-role"
-          name="roleConfirmed"
-          variant="box"
-          value={flow.roleConfirmed}
-          onChange={flow.setRoleConfirmed}
-          label={t('invite.checkbox.roleConfirmLabel', { role: roleLabel })}
-          description={t('invite.checkbox.roleConfirmDesc')}
-          required
-          data-testid="invite-role-checkbox"
-        />
-
-        {(invitation.role === 'jury' || invitation.requiresCoiDeclaration) && (
-          <Checkbox
-            id="invite-confirm-coi"
-            name="coiDeclared"
-            variant="box"
-            tone="warning"
-            value={flow.coiDeclared}
-            onChange={flow.setCoiDeclared}
-            label={t('invite.checkbox.coiLabel')}
-            description={t('invite.checkbox.coiDesc')}
-            required
-            data-testid="invite-coi-checkbox"
-          />
-        )}
-
-        {invitation.role === 'mentor' && (
-          <Checkbox
-            id="invite-confirm-mentor"
-            name="mentorCommitment"
-            variant="box"
-            value={flow.mentorCommitmentAccepted}
-            onChange={flow.setMentorCommitmentAccepted}
-            label={t('invite.checkbox.mentorLabel')}
-            description={t('invite.checkbox.mentorDesc')}
-            required
-            data-testid="invite-mentor-checkbox"
-          />
-        )}
-
-        <div className="hk-auth-actions-row">
-          <Button
-            variant="filled"
-            size="md"
-            fullWidth
-            loading={flow.submitting === 'accept'}
-            loadingText={t('invite.action.accepting')}
-            leadingIcon={<CheckCircle2 size={16} />}
-            onClick={() => void flow.handleAccept(invitation)}
-            data-testid="invite-accept-btn"
-          >
-            {t('invite.action.accept')}
-          </Button>
-          <Button
-            variant="outlined"
-            size="md"
-            fullWidth
-            loading={flow.submitting === 'decline'}
-            loadingText={t('invite.action.declining')}
-            leadingIcon={<XCircle size={16} />}
-            onClick={() => void flow.handleDecline(invitation)}
-            data-testid="invite-decline-btn"
-          >
-            {t('invite.action.decline')}
-          </Button>
-        </div>
-      </div>
+      <InviteDecisionPanel
+        invitation={invitation}
+        roleLabel={roleLabel}
+        roleConfirmed={flow.roleConfirmed}
+        coiDeclared={flow.coiDeclared}
+        mentorCommitmentAccepted={flow.mentorCommitmentAccepted}
+        actionErrorKey={flow.actionErrorKey}
+        submitting={flow.submitting}
+        onRoleConfirmedChange={flow.setRoleConfirmed}
+        onCoiDeclaredChange={flow.setCoiDeclared}
+        onMentorCommitmentChange={flow.setMentorCommitmentAccepted}
+        onAccept={() => void flow.handleAccept(invitation)}
+        onDecline={() => void flow.handleDecline(invitation)}
+      />
     );
   };
 

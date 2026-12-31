@@ -1,13 +1,7 @@
-import { useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, Mail, MailCheck, RefreshCw, ShieldCheck } from 'lucide-react';
-import { Alert, Button, Input, Stepper, useOptionalToast, type StepperItem } from 'truncgil-uxigl';
-import type {
-  AuthFieldErrors,
-  AuthValidationErrorKey,
-  VerifyEmailResult,
-} from '@domain/models/authFlow';
+import { Alert, Button, Input, Stepper } from 'truncgil-uxigl';
 import { AuthLayout } from '@features/auth/components/AuthLayout';
-import { useContainer } from '@presentation/providers/ContainerProvider';
+import { useVerifyEmailForm } from '@features/auth/hooks/useVerifyEmailForm';
 import { useLocale } from '@presentation/providers/LocaleProvider';
 import { useRouter } from '@presentation/providers/RouterProvider';
 
@@ -16,81 +10,9 @@ export interface VerifyEmailPageProps {
 }
 
 export function VerifyEmailPage({ initialEmail = '' }: VerifyEmailPageProps) {
-  const { verifyEmailCode } = useContainer();
   const { t } = useLocale();
   const { navigate } = useRouter();
-  const toast = useOptionalToast();
-
-  const [email, setEmail] = useState(initialEmail);
-  const [code, setCode] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
-  const [formErrorKey, setFormErrorKey] = useState<AuthValidationErrorKey | null>(null);
-  const [verified, setVerified] = useState<VerifyEmailResult | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const steps = useMemo<StepperItem[]>(
-    () => [
-      { id: 'account', title: t('auth.verify.stepAccount'), status: 'completed' },
-      {
-        id: 'code',
-        title: t('auth.verify.stepCode'),
-        status: verified ? 'completed' : formErrorKey ? 'error' : 'active',
-      },
-      {
-        id: 'ready',
-        title: t('auth.verify.stepReady'),
-        status: verified ? 'completed' : 'upcoming',
-      },
-    ],
-    [formErrorKey, t, verified],
-  );
-
-  const handleVerify = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitting(true);
-    setFormErrorKey(null);
-
-    const result = await verifyEmailCode.execute({ email, code });
-    setSubmitting(false);
-
-    if (!result.ok) {
-      setFieldErrors(result.fieldErrors);
-      if (result.formErrorKey) {
-        setFormErrorKey(result.formErrorKey);
-        toast?.notify({
-          title: t('auth.verify.errorToastTitle'),
-          description: t(result.formErrorKey),
-          tone: 'danger',
-        });
-      }
-      return;
-    }
-
-    setFieldErrors({});
-    setVerified(result.data);
-    toast?.notify({
-      title: t('auth.verify.successTitle'),
-      description: t('auth.verify.successDesc', { email: result.data.email }),
-      tone: 'success',
-    });
-  };
-
-  const handleResend = async () => {
-    const result = await verifyEmailCode.resend(email);
-    if (!result.ok) {
-      setFieldErrors(result.fieldErrors);
-      return;
-    }
-    setFieldErrors({});
-    toast?.notify({
-      title: t('auth.verify.resendToastTitle'),
-      description: t('auth.verify.resendToastDesc', {
-        email: result.data.email,
-        minutes: result.data.expiresInMinutes,
-      }),
-      tone: 'info',
-    });
-  };
+  const form = useVerifyEmailForm(initialEmail);
 
   return (
     <AuthLayout
@@ -101,19 +23,19 @@ export function VerifyEmailPage({ initialEmail = '' }: VerifyEmailPageProps) {
     >
       <div className="hk-auth-form">
         <Stepper
-          steps={steps}
-          activeStepIndex={verified ? 2 : 1}
+          steps={form.steps}
+          activeStepIndex={form.verified ? 2 : 1}
           orientation="horizontal"
           data-testid="verify-stepper"
         />
 
-        {verified ? (
+        {form.verified ? (
           <div className="hk-auth-form" data-testid="verify-success-state">
             <Alert
               tone="success"
               variant="tonal"
               title={t('auth.verify.successTitle')}
-              description={t('auth.verify.successDesc', { email: verified.email })}
+              description={t('auth.verify.successDesc', { email: form.verified.email })}
               icon={<CheckCircle2 size={18} />}
             />
             <Button
@@ -127,13 +49,17 @@ export function VerifyEmailPage({ initialEmail = '' }: VerifyEmailPageProps) {
             </Button>
           </div>
         ) : (
-          <form className="hk-auth-form" onSubmit={(event) => void handleVerify(event)} noValidate>
-            {formErrorKey && (
+          <form
+            className="hk-auth-form"
+            onSubmit={(event) => void form.handleVerify(event)}
+            noValidate
+          >
+            {form.formErrorKey && (
               <Alert
                 tone="danger"
                 variant="tonal"
                 title={t('auth.verify.errorToastTitle')}
-                description={t(formErrorKey)}
+                description={t(form.formErrorKey)}
                 data-testid="verify-form-error"
               />
             )}
@@ -146,10 +72,10 @@ export function VerifyEmailPage({ initialEmail = '' }: VerifyEmailPageProps) {
               label={t('auth.login.emailLabel')}
               placeholder={t('auth.login.emailPlaceholder')}
               leadingIcon={<Mail size={16} />}
-              value={email}
-              onChange={setEmail}
-              validationState={fieldErrors.email ? 'error' : 'default'}
-              errorText={fieldErrors.email ? t(fieldErrors.email) : undefined}
+              value={form.email}
+              onChange={form.setEmail}
+              validationState={form.fieldErrors.email ? 'error' : 'default'}
+              errorText={form.fieldErrors.email ? t(form.fieldErrors.email) : undefined}
               required
               data-testid="verify-email-input"
             />
@@ -165,10 +91,10 @@ export function VerifyEmailPage({ initialEmail = '' }: VerifyEmailPageProps) {
               placeholder={t('auth.verify.codePlaceholder')}
               helperText={t('auth.verify.codeHelper')}
               leadingIcon={<ShieldCheck size={16} />}
-              value={code}
-              onChange={setCode}
-              validationState={fieldErrors.code ? 'error' : 'default'}
-              errorText={fieldErrors.code ? t(fieldErrors.code) : undefined}
+              value={form.code}
+              onChange={form.setCode}
+              validationState={form.fieldErrors.code ? 'error' : 'default'}
+              errorText={form.fieldErrors.code ? t(form.fieldErrors.code) : undefined}
               required
               data-testid="verify-code-input"
             />
@@ -179,7 +105,7 @@ export function VerifyEmailPage({ initialEmail = '' }: VerifyEmailPageProps) {
                 variant="filled"
                 size="md"
                 fullWidth
-                loading={submitting}
+                loading={form.submitting}
                 loadingText={t('auth.verify.submitting')}
                 leadingIcon={<MailCheck size={16} />}
                 data-testid="verify-submit-btn"
@@ -192,7 +118,7 @@ export function VerifyEmailPage({ initialEmail = '' }: VerifyEmailPageProps) {
                 size="md"
                 fullWidth
                 leadingIcon={<RefreshCw size={15} />}
-                onClick={() => void handleResend()}
+                onClick={() => void form.handleResend()}
                 data-testid="verify-resend-btn"
               >
                 {t('auth.verify.resend')}

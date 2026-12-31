@@ -1,8 +1,9 @@
-import { Lock, Mail, User, UserPlus } from 'lucide-react';
+import { Mail, User, UserPlus } from 'lucide-react';
 import { Alert, Button, Checkbox, Input } from 'truncgil-uxigl';
 import { AccountTypeFields } from '@features/auth/components/AccountTypeFields';
 import { AccountTypeSelector } from '@features/auth/components/AccountTypeSelector';
 import { AuthLayout } from '@features/auth/components/AuthLayout';
+import { PasswordPairFields } from '@features/auth/components/PasswordPairFields';
 import { useRegisterForm } from '@features/auth/hooks/useRegisterForm';
 import { useLocale } from '@presentation/providers/LocaleProvider';
 import { useRouter } from '@presentation/providers/RouterProvider';
@@ -94,42 +95,13 @@ export function RegisterPage() {
           onOrganizationDomainChange={form.setOrganizationDomain}
         />
 
-        <div className="hk-auth-two-col">
-          <Input
-            id="register-password"
-            name="password"
-            type="password"
-            surface="glass"
-            revealablePassword
-            label={t('auth.register.passwordLabel')}
-            placeholder={t('auth.register.passwordPlaceholder')}
-            leadingIcon={<Lock size={16} />}
-            value={form.password}
-            onChange={form.setPassword}
-            validationState={form.fieldErrors.password ? 'error' : 'default'}
-            errorText={form.fieldErrors.password ? t(form.fieldErrors.password) : undefined}
-            required
-            data-testid="register-password-input"
-          />
-          <Input
-            id="register-confirm-password"
-            name="confirmPassword"
-            type="password"
-            surface="glass"
-            revealablePassword
-            label={t('auth.register.confirmPasswordLabel')}
-            placeholder={t('auth.register.confirmPasswordPlaceholder')}
-            leadingIcon={<Lock size={16} />}
-            value={form.confirmPassword}
-            onChange={form.setConfirmPassword}
-            validationState={form.fieldErrors.confirmPassword ? 'error' : 'default'}
-            errorText={
-              form.fieldErrors.confirmPassword ? t(form.fieldErrors.confirmPassword) : undefined
-            }
-            required
-            data-testid="register-confirm-password-input"
-          />
-        </div>
+        <PasswordPairFields
+          password={form.password}
+          confirmPassword={form.confirmPassword}
+          fieldErrors={form.fieldErrors}
+          onPasswordChange={form.setPassword}
+          onConfirmPasswordChange={form.setConfirmPassword}
+        />
 
         <Checkbox
           id="register-terms"
