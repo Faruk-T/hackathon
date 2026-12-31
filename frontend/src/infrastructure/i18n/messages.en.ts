@@ -1,3 +1,4 @@
+import { APPLICATION_FORM_MESSAGES_EN } from '@infrastructure/i18n/applicationForm.en';
 import { AUTH_MESSAGES_EN } from '@infrastructure/i18n/auth.en';
 import { CALENDAR_MESSAGES_EN } from '@infrastructure/i18n/calendar.en';
 import { FORM_BUILDER_MESSAGES_EN } from '@infrastructure/i18n/formBuilder.en';
@@ -73,4 +74,5 @@ export const MESSAGES_EN: TranslationDictionary = {
   ...TENANT_MESSAGES_EN,
   ...CALENDAR_MESSAGES_EN,
   ...FORM_BUILDER_MESSAGES_EN,
+  ...APPLICATION_FORM_MESSAGES_EN,
 };

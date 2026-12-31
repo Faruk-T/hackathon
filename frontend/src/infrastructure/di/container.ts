@@ -12,6 +12,7 @@ import { RequestPasswordResetUseCase } from '@application/useCases/RequestPasswo
 import { ResolveActiveTenantUseCase } from '@application/useCases/ResolveActiveTenantUseCase';
 import { ResolveInvitationUseCase } from '@application/useCases/ResolveInvitationUseCase';
 import { SaveApplicationFormUseCase } from '@application/useCases/SaveApplicationFormUseCase';
+import { SubmitApplicationUseCase } from '@application/useCases/SubmitApplicationUseCase';
 import { SwitchLocaleUseCase } from '@application/useCases/SwitchLocaleUseCase';
 import { SwitchTenantUseCase } from '@application/useCases/SwitchTenantUseCase';
 import { ToggleThemeUseCase } from '@application/useCases/ToggleThemeUseCase';
@@ -83,6 +84,7 @@ export interface AppContainer {
   readonly createHackathon: CreateHackathonUseCase;
   readonly getApplicationForm: GetApplicationFormUseCase;
   readonly saveApplicationForm: SaveApplicationFormUseCase;
+  readonly submitApplication: SubmitApplicationUseCase;
 }
 
 export function createContainer(overrides: AppContainerOverrides = {}): AppContainer {
@@ -129,6 +131,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
     createHackathon: new CreateHackathonUseCase(hackathonCalendar),
     getApplicationForm: new GetApplicationFormUseCase(applicationForm),
     saveApplicationForm: new SaveApplicationFormUseCase(applicationForm),
+    submitApplication: new SubmitApplicationUseCase(applicationForm),
   };
 }
 

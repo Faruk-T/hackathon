@@ -9,6 +9,7 @@ import '@features/auth/styles/invite-forbidden.css';
 import '@features/admin/styles/tenant-admin.css';
 import '@features/landing/styles/hackathon-calendar.css';
 import '@features/applications/styles/form-builder.css';
+import '@features/applications/styles/application-form.css';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(

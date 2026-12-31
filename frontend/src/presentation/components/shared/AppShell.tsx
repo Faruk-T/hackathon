@@ -62,7 +62,12 @@ const NAV_ENTRIES: readonly NavEntry[] = [
     route: { name: 'form-builder' },
     icon: <FileCode2 size={15} />,
   },
-  { id: 'applications', labelKey: 'nav.applications', icon: <Users size={15} /> },
+  {
+    id: 'applications',
+    labelKey: 'nav.applications',
+    route: { name: 'apply' },
+    icon: <Users size={15} />,
+  },
   { id: 'sessions', labelKey: 'nav.sessions', icon: <Activity size={15} /> },
   { id: 'github', labelKey: 'nav.github', icon: <GitBranch size={15} /> },
   { id: 'jury', labelKey: 'nav.jury', icon: <Scale size={15} /> },
@@ -103,7 +108,9 @@ export function AppShell({ children }: AppShellProps) {
         ? 'events'
         : route.name === 'form-builder'
           ? 'form-builder'
-          : 'overview';
+          : route.name === 'apply'
+            ? 'applications'
+            : 'overview';
   const [activeNavId, setActiveNavId] = useState<string>(routeDefaultNav);
 
   return (

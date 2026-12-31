@@ -1,3 +1,4 @@
+import { APPLICATION_FORM_MESSAGES_TR } from '@infrastructure/i18n/applicationForm.tr';
 import { AUTH_MESSAGES_TR } from '@infrastructure/i18n/auth.tr';
 import { CALENDAR_MESSAGES_TR } from '@infrastructure/i18n/calendar.tr';
 import { FORM_BUILDER_MESSAGES_TR } from '@infrastructure/i18n/formBuilder.tr';
@@ -72,6 +73,7 @@ export const MESSAGES_TR = {
   ...TENANT_MESSAGES_TR,
   ...CALENDAR_MESSAGES_TR,
   ...FORM_BUILDER_MESSAGES_TR,
+  ...APPLICATION_FORM_MESSAGES_TR,
 } as const;
 
 export type TranslationKey = keyof typeof MESSAGES_TR;

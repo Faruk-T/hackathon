@@ -1,0 +1,62 @@
+.hk-apply-container {
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hk-apply-embedded {
+  width: 100%;
+}
+
+.hk-apply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.hk-apply-team-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--hk-radius-md);
+  background: var(--hk-bg-chip);
+  border: 1px solid var(--hk-border-subtle);
+}
+
+.hk-apply-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 12px 6px;
+}
+
+.hk-apply-invite-box {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--hk-radius-md);
+  background: var(--hk-bg-chip);
+  border: 1px solid var(--hk-border-default);
+}
+
+.hk-apply-invite-box code {
+  font-family: var(--hk-font-mono);
+  font-weight: 700;
+  color: var(--hk-tenant-primary);
+  font-size: 0.96rem;
+}
+
+@media (max-width: 640px) {
+  .hk-apply-container {
+    max-width: 100%;
+  }
+}
