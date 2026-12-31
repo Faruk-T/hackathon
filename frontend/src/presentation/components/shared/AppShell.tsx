@@ -49,7 +49,12 @@ const NAV_ENTRIES: readonly NavEntry[] = [
     route: { name: 'tenant-settings' },
     icon: <Building2 size={15} />,
   },
-  { id: 'events', labelKey: 'nav.events', icon: <Calendar size={15} /> },
+  {
+    id: 'events',
+    labelKey: 'nav.events',
+    route: { name: 'events-calendar' },
+    icon: <Calendar size={15} />,
+  },
   { id: 'applications', labelKey: 'nav.applications', icon: <Users size={15} /> },
   { id: 'sessions', labelKey: 'nav.sessions', icon: <Activity size={15} /> },
   { id: 'github', labelKey: 'nav.github', icon: <GitBranch size={15} /> },
@@ -84,7 +89,12 @@ export function AppShell({ children }: AppShellProps) {
   const { activeTenant } = useTenant();
   const { t } = useLocale();
   const { route, navigate } = useRouter();
-  const routeDefaultNav = route.name === 'tenant-settings' ? 'organization' : 'overview';
+  const routeDefaultNav =
+    route.name === 'tenant-settings'
+      ? 'organization'
+      : route.name === 'events-calendar'
+        ? 'events'
+        : 'overview';
   const [activeNavId, setActiveNavId] = useState<string>(routeDefaultNav);
 
   return (

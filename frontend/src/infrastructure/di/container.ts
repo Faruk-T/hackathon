@@ -1,7 +1,9 @@
 import { AcceptInvitationUseCase } from '@application/useCases/AcceptInvitationUseCase';
+import { CreateHackathonUseCase } from '@application/useCases/CreateHackathonUseCase';
 import { DeclineInvitationUseCase } from '@application/useCases/DeclineInvitationUseCase';
 import { GetAuthSessionUseCase } from '@application/useCases/GetAuthSessionUseCase';
 import { GetTenantSettingsUseCase } from '@application/useCases/GetTenantSettingsUseCase';
+import { ListTenantHackathonsUseCase } from '@application/useCases/ListTenantHackathonsUseCase';
 import { LoginWithEmailUseCase } from '@application/useCases/LoginWithEmailUseCase';
 import { ManageAllowedOriginsUseCase } from '@application/useCases/ManageAllowedOriginsUseCase';
 import { RegisterAccountUseCase } from '@application/useCases/RegisterAccountUseCase';
@@ -16,6 +18,7 @@ import { VerifyEmailCodeUseCase } from '@application/useCases/VerifyEmailCodeUse
 import type { ApiPort } from '@domain/ports/ApiPort';
 import type { AuthFlowPort } from '@domain/ports/AuthFlowPort';
 import type { AuthPort } from '@domain/ports/AuthPort';
+import type { HackathonCalendarPort } from '@domain/ports/HackathonCalendarPort';
 import type { InvitationPort } from '@domain/ports/InvitationPort';
 import type { LocaleStoragePort } from '@domain/ports/LocaleStoragePort';
 import type { TenantPort } from '@domain/ports/TenantPort';
@@ -24,6 +27,7 @@ import type { ThemeStoragePort } from '@domain/ports/ThemeStoragePort';
 import { MockApiAdapter } from '@infrastructure/mocks/MockApiAdapter';
 import { MockAuthAdapter } from '@infrastructure/mocks/MockAuthAdapter';
 import { MockAuthFlowAdapter } from '@infrastructure/mocks/MockAuthFlowAdapter';
+import { MockHackathonCalendarAdapter } from '@infrastructure/mocks/MockHackathonCalendarAdapter';
 import { MockInvitationAdapter } from '@infrastructure/mocks/MockInvitationAdapter';
 import { MockTenantAdapter } from '@infrastructure/mocks/MockTenantAdapter';
 import { MockTenantSettingsAdapter } from '@infrastructure/mocks/MockTenantSettingsAdapter';
@@ -37,6 +41,7 @@ export interface AppContainerOverrides {
   readonly invitationPort?: InvitationPort;
   readonly tenantPort?: TenantPort;
   readonly tenantSettingsPort?: TenantSettingsPort;
+  readonly hackathonCalendarPort?: HackathonCalendarPort;
   readonly themeStorage?: ThemeStoragePort;
   readonly localeStorage?: LocaleStoragePort;
 }
@@ -49,6 +54,7 @@ export interface AppContainer {
     readonly invitation: InvitationPort;
     readonly tenant: TenantPort;
     readonly tenantSettings: TenantSettingsPort;
+    readonly hackathonCalendar: HackathonCalendarPort;
     readonly themeStorage: ThemeStoragePort;
     readonly localeStorage: LocaleStoragePort;
   };
@@ -67,6 +73,8 @@ export interface AppContainer {
   readonly getTenantSettings: GetTenantSettingsUseCase;
   readonly updateTenantProfile: UpdateTenantProfileUseCase;
   readonly manageAllowedOrigins: ManageAllowedOriginsUseCase;
+  readonly listTenantHackathons: ListTenantHackathonsUseCase;
+  readonly createHackathon: CreateHackathonUseCase;
 }
 
 export function createContainer(overrides: AppContainerOverrides = {}): AppContainer {
@@ -76,6 +84,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
   const invitation = overrides.invitationPort ?? new MockInvitationAdapter();
   const tenant = overrides.tenantPort ?? new MockTenantAdapter();
   const tenantSettings = overrides.tenantSettingsPort ?? new MockTenantSettingsAdapter();
+  const hackathonCalendar = overrides.hackathonCalendarPort ?? new MockHackathonCalendarAdapter();
   const themeStorage = overrides.themeStorage ?? new BrowserThemeStorage();
   const localeStorage = overrides.localeStorage ?? new BrowserLocaleStorage();
 
@@ -87,6 +96,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
       invitation,
       tenant,
       tenantSettings,
+      hackathonCalendar,
       themeStorage,
       localeStorage,
     },
@@ -105,6 +115,8 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
     getTenantSettings: new GetTenantSettingsUseCase(tenantSettings),
     updateTenantProfile: new UpdateTenantProfileUseCase(tenantSettings),
     manageAllowedOrigins: new ManageAllowedOriginsUseCase(tenantSettings),
+    listTenantHackathons: new ListTenantHackathonsUseCase(hackathonCalendar),
+    createHackathon: new CreateHackathonUseCase(hackathonCalendar),
   };
 }
 

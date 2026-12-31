@@ -9,7 +9,8 @@ export type AppRoute =
   | { readonly name: 'verify-email'; readonly email?: string }
   | { readonly name: 'invite'; readonly token: string }
   | { readonly name: 'forbidden'; readonly requiredRole?: UserRole }
-  | { readonly name: 'tenant-settings' };
+  | { readonly name: 'tenant-settings' }
+  | { readonly name: 'events-calendar' };
 
 function isUserRole(value: string | null): value is UserRole {
   return value !== null && (USER_ROLES as readonly string[]).includes(value);
@@ -71,6 +72,9 @@ export function parseHashRoute(rawHash: string): AppRoute {
   ) {
     return { name: 'tenant-settings' };
   }
+  if (rootSegment === 'events' && segments.length === 1) {
+    return { name: 'events-calendar' };
+  }
 
   return { name: 'overview' };
 }
@@ -98,5 +102,7 @@ export function buildHashPath(route: AppRoute): string {
       return route.requiredRole ? `#/403?required=${route.requiredRole}` : '#/403';
     case 'tenant-settings':
       return '#/organization/settings';
+    case 'events-calendar':
+      return '#/events';
   }
 }

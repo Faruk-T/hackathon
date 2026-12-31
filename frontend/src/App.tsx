@@ -5,6 +5,7 @@ import { InviteAcceptPage } from '@features/auth/pages/InviteAcceptPage';
 import { LoginPage } from '@features/auth/pages/LoginPage';
 import { RegisterPage } from '@features/auth/pages/RegisterPage';
 import { VerifyEmailPage } from '@features/auth/pages/VerifyEmailPage';
+import { HackathonCalendarPage } from '@features/landing/pages/HackathonCalendarPage';
 import { BootstrapOverviewPage } from '@presentation/pages/BootstrapOverviewPage';
 import { AppProvider } from '@presentation/providers/AppProvider';
 import { useRouter } from '@presentation/providers/RouterProvider';
@@ -27,6 +28,8 @@ function AppRoutes() {
       return <ForbiddenPage requiredRole={route.requiredRole} />;
     case 'tenant-settings':
       return <OrganizationSettingsPage />;
+    case 'events-calendar':
+      return <HackathonCalendarPage />;
     case 'overview':
     default:
       return <BootstrapOverviewPage />;
