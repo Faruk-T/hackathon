@@ -47,6 +47,9 @@ export class MockAuthAdapter implements AuthPort {
     if (!email || !credentials.password.trim()) {
       throw new Error('Email and password are required.');
     }
+    if (credentials.password === 'wrong-pass') {
+      throw new Error('INVALID_CREDENTIALS');
+    }
 
     const matchedRole: UserRole = email.includes('mentor')
       ? 'mentor'

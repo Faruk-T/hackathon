@@ -4,6 +4,7 @@ import 'truncgil-uxigl/styles';
 import '@presentation/styles/tokens.css';
 import '@presentation/styles/shell.css';
 import '@presentation/styles/overview.css';
+import '@features/auth/styles/auth.css';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(

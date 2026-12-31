@@ -4,6 +4,7 @@ import { container as defaultContainer, type AppContainer } from '@infrastructur
 import { HACKATHON_PALETTE, HACKATHON_PALETTE_ID } from '@infrastructure/theme/hackathonPalette';
 import { ContainerProvider } from '@presentation/providers/ContainerProvider';
 import { LocaleProvider } from '@presentation/providers/LocaleProvider';
+import { RouterProvider } from '@presentation/providers/RouterProvider';
 import { TenantProvider } from '@presentation/providers/TenantProvider';
 import { ThemeModeProvider } from '@presentation/providers/ThemeModeProvider';
 
@@ -11,12 +12,14 @@ export interface AppProviderProps {
   readonly children: ReactNode;
   readonly container?: AppContainer;
   readonly originOverride?: string;
+  readonly initialHash?: string;
 }
 
 export function AppProvider({
   children,
   container = defaultContainer,
   originOverride,
+  initialHash,
 }: AppProviderProps) {
   const initialMode = container.toggleTheme.getCurrent();
 
@@ -45,7 +48,7 @@ export function AppProvider({
                   switchUseCase={container.switchTenant}
                   originOverride={originOverride}
                 >
-                  {children}
+                  <RouterProvider initialHash={initialHash}>{children}</RouterProvider>
                 </TenantProvider>
               </LocaleProvider>
             </ThemeModeProvider>

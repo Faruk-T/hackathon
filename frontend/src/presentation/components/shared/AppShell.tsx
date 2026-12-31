@@ -4,8 +4,12 @@ import {
   Award,
   Calendar,
   GitBranch,
+  KeyRound,
   LayoutDashboard,
+  LogIn,
+  MailCheck,
   Scale,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { Button } from 'truncgil-uxigl';
@@ -15,11 +19,20 @@ import { LocaleToggle } from '@presentation/components/shared/LocaleToggle';
 import { TenantSwitcher } from '@presentation/components/shared/TenantSwitcher';
 import { ThemeToggle } from '@presentation/components/shared/ThemeToggle';
 import { useLocale } from '@presentation/providers/LocaleProvider';
+import { useRouter } from '@presentation/providers/RouterProvider';
 import { useTenant } from '@presentation/providers/TenantProvider';
+import type { AppRoute } from '@presentation/routing/routeTypes';
 
 interface NavEntry {
   readonly id: string;
   readonly labelKey: TranslationKey;
+  readonly icon: ReactNode;
+}
+
+interface AuthNavEntry {
+  readonly id: string;
+  readonly labelKey: TranslationKey;
+  readonly route: AppRoute;
   readonly icon: ReactNode;
 }
 
@@ -33,6 +46,13 @@ const NAV_ENTRIES: readonly NavEntry[] = [
   { id: 'transparency', labelKey: 'nav.transparency', icon: <Award size={15} /> },
 ];
 
+const AUTH_NAV_ENTRIES: readonly AuthNavEntry[] = [
+  { id: 'auth-login', labelKey: 'nav.auth.login', route: { name: 'login' }, icon: <LogIn size={15} /> },
+  { id: 'auth-register', labelKey: 'nav.auth.register', route: { name: 'register' }, icon: <UserPlus size={15} /> },
+  { id: 'auth-forgot', labelKey: 'nav.auth.forgot', route: { name: 'forgot-password' }, icon: <KeyRound size={15} /> },
+  { id: 'auth-verify', labelKey: 'nav.auth.verify', route: { name: 'verify-email' }, icon: <MailCheck size={15} /> },
+];
+
 export interface AppShellProps {
   readonly children: ReactNode;
 }
@@ -40,6 +60,7 @@ export interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const { activeTenant } = useTenant();
   const { t } = useLocale();
+  const { navigate } = useRouter();
   const [activeNavId, setActiveNavId] = useState<string>('overview');
 
   return (
@@ -56,7 +77,7 @@ export function AppShell({ children }: AppShellProps) {
       </header>
 
       <div className="hk-body">
-        <aside className="hk-sidebar" aria-label="Workspace Navigation">
+        <aside className="hk-sidebar" aria-label={t('nav.overview')}>
           <nav className="hk-nav-list">
             {NAV_ENTRIES.map((item) => {
               const isActive = item.id === activeNavId;
@@ -75,6 +96,24 @@ export function AppShell({ children }: AppShellProps) {
                 </Button>
               );
             })}
+          </nav>
+
+          <div className="hk-nav-divider" role="separator" />
+          <span className="hk-nav-section-label">{t('nav.auth.sectionTitle')}</span>
+          <nav className="hk-nav-list" aria-label={t('nav.auth.sectionTitle')}>
+            {AUTH_NAV_ENTRIES.map((item) => (
+              <Button
+                key={item.id}
+                variant="glass"
+                size="sm"
+                fullWidth
+                leadingIcon={item.icon}
+                onClick={() => navigate(item.route)}
+                data-testid={`nav-${item.id}`}
+              >
+                {t(item.labelKey)}
+              </Button>
+            ))}
           </nav>
         </aside>
 

@@ -33,7 +33,7 @@ export default tseslint.config(
         'warn',
         {
           allowConstantExport: true,
-          allowExportNames: ['useContainer', 'useLocale', 'useTenant', 'useThemeMode'],
+          allowExportNames: ['useContainer', 'useLocale', 'useRouter', 'useTenant', 'useThemeMode'],
         },
       ],
     },

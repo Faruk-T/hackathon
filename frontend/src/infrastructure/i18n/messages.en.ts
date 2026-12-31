@@ -1,3 +1,4 @@
+import { AUTH_MESSAGES_EN } from '@infrastructure/i18n/auth.en';
 import type { TranslationDictionary } from '@infrastructure/i18n/messages.tr';
 
 export const MESSAGES_EN: TranslationDictionary = {
@@ -63,4 +64,5 @@ export const MESSAGES_EN: TranslationDictionary = {
   'role.jury': 'Jury Member',
   'role.participant': 'Team Captain',
   'footer.architectureNote': 'Clean Architecture · SOLID · truncgil-uxigl Liquid Glass · Zero Client Secrets',
+  ...AUTH_MESSAGES_EN,
 };
