@@ -1,4 +1,5 @@
 import { OrganizationSettingsPage } from '@features/admin/pages/OrganizationSettingsPage';
+import { FormBuilderPage } from '@features/applications/pages/FormBuilderPage';
 import { ForbiddenPage } from '@features/auth/pages/ForbiddenPage';
 import { ForgotPasswordPage } from '@features/auth/pages/ForgotPasswordPage';
 import { InviteAcceptPage } from '@features/auth/pages/InviteAcceptPage';
@@ -30,6 +31,8 @@ function AppRoutes() {
       return <OrganizationSettingsPage />;
     case 'events-calendar':
       return <HackathonCalendarPage />;
+    case 'form-builder':
+      return <FormBuilderPage />;
     case 'overview':
     default:
       return <BootstrapOverviewPage />;

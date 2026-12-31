@@ -10,7 +10,9 @@ export type AppRoute =
   | { readonly name: 'invite'; readonly token: string }
   | { readonly name: 'forbidden'; readonly requiredRole?: UserRole }
   | { readonly name: 'tenant-settings' }
-  | { readonly name: 'events-calendar' };
+  | { readonly name: 'events-calendar' }
+  | { readonly name: 'form-builder' }
+  | { readonly name: 'apply'; readonly hackathonSlug?: string };
 
 function isUserRole(value: string | null): value is UserRole {
   return value !== null && (USER_ROLES as readonly string[]).includes(value);
@@ -75,6 +77,17 @@ export function parseHashRoute(rawHash: string): AppRoute {
   if (rootSegment === 'events' && segments.length === 1) {
     return { name: 'events-calendar' };
   }
+  if (
+    rootSegment === 'admin' &&
+    segments[1]?.toLowerCase() === 'form-builder' &&
+    segments.length === 2
+  ) {
+    return { name: 'form-builder' };
+  }
+  if (rootSegment === 'apply' && segments.length <= 2) {
+    const slug = segments[1] ? safeDecodeSegment(segments[1]).toLowerCase() : '';
+    return slug ? { name: 'apply', hackathonSlug: slug } : { name: 'apply' };
+  }
 
   return { name: 'overview' };
 }
@@ -104,5 +117,11 @@ export function buildHashPath(route: AppRoute): string {
       return '#/organization/settings';
     case 'events-calendar':
       return '#/events';
+    case 'form-builder':
+      return '#/admin/form-builder';
+    case 'apply':
+      return route.hackathonSlug
+        ? `#/apply/${encodeURIComponent(route.hackathonSlug)}`
+        : '#/apply';
   }
 }

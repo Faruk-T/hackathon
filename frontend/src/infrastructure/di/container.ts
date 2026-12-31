@@ -1,6 +1,7 @@
 import { AcceptInvitationUseCase } from '@application/useCases/AcceptInvitationUseCase';
 import { CreateHackathonUseCase } from '@application/useCases/CreateHackathonUseCase';
 import { DeclineInvitationUseCase } from '@application/useCases/DeclineInvitationUseCase';
+import { GetApplicationFormUseCase } from '@application/useCases/GetApplicationFormUseCase';
 import { GetAuthSessionUseCase } from '@application/useCases/GetAuthSessionUseCase';
 import { GetTenantSettingsUseCase } from '@application/useCases/GetTenantSettingsUseCase';
 import { ListTenantHackathonsUseCase } from '@application/useCases/ListTenantHackathonsUseCase';
@@ -10,12 +11,14 @@ import { RegisterAccountUseCase } from '@application/useCases/RegisterAccountUse
 import { RequestPasswordResetUseCase } from '@application/useCases/RequestPasswordResetUseCase';
 import { ResolveActiveTenantUseCase } from '@application/useCases/ResolveActiveTenantUseCase';
 import { ResolveInvitationUseCase } from '@application/useCases/ResolveInvitationUseCase';
+import { SaveApplicationFormUseCase } from '@application/useCases/SaveApplicationFormUseCase';
 import { SwitchLocaleUseCase } from '@application/useCases/SwitchLocaleUseCase';
 import { SwitchTenantUseCase } from '@application/useCases/SwitchTenantUseCase';
 import { ToggleThemeUseCase } from '@application/useCases/ToggleThemeUseCase';
 import { UpdateTenantProfileUseCase } from '@application/useCases/UpdateTenantProfileUseCase';
 import { VerifyEmailCodeUseCase } from '@application/useCases/VerifyEmailCodeUseCase';
 import type { ApiPort } from '@domain/ports/ApiPort';
+import type { ApplicationFormPort } from '@domain/ports/ApplicationFormPort';
 import type { AuthFlowPort } from '@domain/ports/AuthFlowPort';
 import type { AuthPort } from '@domain/ports/AuthPort';
 import type { HackathonCalendarPort } from '@domain/ports/HackathonCalendarPort';
@@ -25,6 +28,7 @@ import type { TenantPort } from '@domain/ports/TenantPort';
 import type { TenantSettingsPort } from '@domain/ports/TenantSettingsPort';
 import type { ThemeStoragePort } from '@domain/ports/ThemeStoragePort';
 import { MockApiAdapter } from '@infrastructure/mocks/MockApiAdapter';
+import { MockApplicationFormAdapter } from '@infrastructure/mocks/MockApplicationFormAdapter';
 import { MockAuthAdapter } from '@infrastructure/mocks/MockAuthAdapter';
 import { MockAuthFlowAdapter } from '@infrastructure/mocks/MockAuthFlowAdapter';
 import { MockHackathonCalendarAdapter } from '@infrastructure/mocks/MockHackathonCalendarAdapter';
@@ -42,6 +46,7 @@ export interface AppContainerOverrides {
   readonly tenantPort?: TenantPort;
   readonly tenantSettingsPort?: TenantSettingsPort;
   readonly hackathonCalendarPort?: HackathonCalendarPort;
+  readonly applicationFormPort?: ApplicationFormPort;
   readonly themeStorage?: ThemeStoragePort;
   readonly localeStorage?: LocaleStoragePort;
 }
@@ -55,6 +60,7 @@ export interface AppContainer {
     readonly tenant: TenantPort;
     readonly tenantSettings: TenantSettingsPort;
     readonly hackathonCalendar: HackathonCalendarPort;
+    readonly applicationForm: ApplicationFormPort;
     readonly themeStorage: ThemeStoragePort;
     readonly localeStorage: LocaleStoragePort;
   };
@@ -75,6 +81,8 @@ export interface AppContainer {
   readonly manageAllowedOrigins: ManageAllowedOriginsUseCase;
   readonly listTenantHackathons: ListTenantHackathonsUseCase;
   readonly createHackathon: CreateHackathonUseCase;
+  readonly getApplicationForm: GetApplicationFormUseCase;
+  readonly saveApplicationForm: SaveApplicationFormUseCase;
 }
 
 export function createContainer(overrides: AppContainerOverrides = {}): AppContainer {
@@ -85,6 +93,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
   const tenant = overrides.tenantPort ?? new MockTenantAdapter();
   const tenantSettings = overrides.tenantSettingsPort ?? new MockTenantSettingsAdapter();
   const hackathonCalendar = overrides.hackathonCalendarPort ?? new MockHackathonCalendarAdapter();
+  const applicationForm = overrides.applicationFormPort ?? new MockApplicationFormAdapter();
   const themeStorage = overrides.themeStorage ?? new BrowserThemeStorage();
   const localeStorage = overrides.localeStorage ?? new BrowserLocaleStorage();
 
@@ -97,6 +106,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
       tenant,
       tenantSettings,
       hackathonCalendar,
+      applicationForm,
       themeStorage,
       localeStorage,
     },
@@ -117,6 +127,8 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
     manageAllowedOrigins: new ManageAllowedOriginsUseCase(tenantSettings),
     listTenantHackathons: new ListTenantHackathonsUseCase(hackathonCalendar),
     createHackathon: new CreateHackathonUseCase(hackathonCalendar),
+    getApplicationForm: new GetApplicationFormUseCase(applicationForm),
+    saveApplicationForm: new SaveApplicationFormUseCase(applicationForm),
   };
 }
 
