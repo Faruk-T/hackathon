@@ -1,3 +1,4 @@
+import { OrganizationSettingsPage } from '@features/admin/pages/OrganizationSettingsPage';
 import { ForbiddenPage } from '@features/auth/pages/ForbiddenPage';
 import { ForgotPasswordPage } from '@features/auth/pages/ForgotPasswordPage';
 import { InviteAcceptPage } from '@features/auth/pages/InviteAcceptPage';
@@ -24,6 +25,8 @@ function AppRoutes() {
       return <InviteAcceptPage token={route.token} />;
     case 'forbidden':
       return <ForbiddenPage requiredRole={route.requiredRole} />;
+    case 'tenant-settings':
+      return <OrganizationSettingsPage />;
     case 'overview':
     default:
       return <BootstrapOverviewPage />;

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   Activity,
   Award,
+  Building2,
   Calendar,
   GitBranch,
   KeyRound,
@@ -29,6 +30,7 @@ import type { AppRoute } from '@presentation/routing/routeTypes';
 interface NavEntry {
   readonly id: string;
   readonly labelKey: TranslationKey;
+  readonly route?: AppRoute;
   readonly icon: ReactNode;
 }
 
@@ -40,7 +42,13 @@ interface AuthNavEntry {
 }
 
 const NAV_ENTRIES: readonly NavEntry[] = [
-  { id: 'overview', labelKey: 'nav.overview', icon: <LayoutDashboard size={15} /> },
+  { id: 'overview', labelKey: 'nav.overview', route: { name: 'overview' }, icon: <LayoutDashboard size={15} /> },
+  {
+    id: 'organization',
+    labelKey: 'nav.organization',
+    route: { name: 'tenant-settings' },
+    icon: <Building2 size={15} />,
+  },
   { id: 'events', labelKey: 'nav.events', icon: <Calendar size={15} /> },
   { id: 'applications', labelKey: 'nav.applications', icon: <Users size={15} /> },
   { id: 'sessions', labelKey: 'nav.sessions', icon: <Activity size={15} /> },
@@ -75,8 +83,9 @@ export interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const { activeTenant } = useTenant();
   const { t } = useLocale();
-  const { navigate } = useRouter();
-  const [activeNavId, setActiveNavId] = useState<string>('overview');
+  const { route, navigate } = useRouter();
+  const routeDefaultNav = route.name === 'tenant-settings' ? 'organization' : 'overview';
+  const [activeNavId, setActiveNavId] = useState<string>(routeDefaultNav);
 
   return (
     <div className="hk-shell" data-active-tenant={activeTenant.slug}>
@@ -103,7 +112,12 @@ export function AppShell({ children }: AppShellProps) {
                   size="sm"
                   fullWidth
                   leadingIcon={item.icon}
-                  onClick={() => setActiveNavId(item.id)}
+                  onClick={() => {
+                    setActiveNavId(item.id);
+                    if (item.route) {
+                      navigate(item.route);
+                    }
+                  }}
                   aria-current={isActive ? 'page' : undefined}
                   data-testid={`nav-${item.id}`}
                 >

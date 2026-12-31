@@ -8,7 +8,8 @@ export type AppRoute =
   | { readonly name: 'forgot-password' }
   | { readonly name: 'verify-email'; readonly email?: string }
   | { readonly name: 'invite'; readonly token: string }
-  | { readonly name: 'forbidden'; readonly requiredRole?: UserRole };
+  | { readonly name: 'forbidden'; readonly requiredRole?: UserRole }
+  | { readonly name: 'tenant-settings' };
 
 function isUserRole(value: string | null): value is UserRole {
   return value !== null && (USER_ROLES as readonly string[]).includes(value);
@@ -63,6 +64,13 @@ export function parseHashRoute(rawHash: string): AppRoute {
       ? { name: 'forbidden', requiredRole: requiredParam }
       : { name: 'forbidden' };
   }
+  if (
+    rootSegment === 'organization' &&
+    segments[1]?.toLowerCase() === 'settings' &&
+    segments.length === 2
+  ) {
+    return { name: 'tenant-settings' };
+  }
 
   return { name: 'overview' };
 }
@@ -88,5 +96,7 @@ export function buildHashPath(route: AppRoute): string {
       return `#/invite/${encodeURIComponent(route.token)}`;
     case 'forbidden':
       return route.requiredRole ? `#/403?required=${route.requiredRole}` : '#/403';
+    case 'tenant-settings':
+      return '#/organization/settings';
   }
 }

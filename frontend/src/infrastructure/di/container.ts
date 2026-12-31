@@ -1,7 +1,9 @@
 import { AcceptInvitationUseCase } from '@application/useCases/AcceptInvitationUseCase';
 import { DeclineInvitationUseCase } from '@application/useCases/DeclineInvitationUseCase';
 import { GetAuthSessionUseCase } from '@application/useCases/GetAuthSessionUseCase';
+import { GetTenantSettingsUseCase } from '@application/useCases/GetTenantSettingsUseCase';
 import { LoginWithEmailUseCase } from '@application/useCases/LoginWithEmailUseCase';
+import { ManageAllowedOriginsUseCase } from '@application/useCases/ManageAllowedOriginsUseCase';
 import { RegisterAccountUseCase } from '@application/useCases/RegisterAccountUseCase';
 import { RequestPasswordResetUseCase } from '@application/useCases/RequestPasswordResetUseCase';
 import { ResolveActiveTenantUseCase } from '@application/useCases/ResolveActiveTenantUseCase';
@@ -9,6 +11,7 @@ import { ResolveInvitationUseCase } from '@application/useCases/ResolveInvitatio
 import { SwitchLocaleUseCase } from '@application/useCases/SwitchLocaleUseCase';
 import { SwitchTenantUseCase } from '@application/useCases/SwitchTenantUseCase';
 import { ToggleThemeUseCase } from '@application/useCases/ToggleThemeUseCase';
+import { UpdateTenantProfileUseCase } from '@application/useCases/UpdateTenantProfileUseCase';
 import { VerifyEmailCodeUseCase } from '@application/useCases/VerifyEmailCodeUseCase';
 import type { ApiPort } from '@domain/ports/ApiPort';
 import type { AuthFlowPort } from '@domain/ports/AuthFlowPort';
@@ -16,12 +19,14 @@ import type { AuthPort } from '@domain/ports/AuthPort';
 import type { InvitationPort } from '@domain/ports/InvitationPort';
 import type { LocaleStoragePort } from '@domain/ports/LocaleStoragePort';
 import type { TenantPort } from '@domain/ports/TenantPort';
+import type { TenantSettingsPort } from '@domain/ports/TenantSettingsPort';
 import type { ThemeStoragePort } from '@domain/ports/ThemeStoragePort';
 import { MockApiAdapter } from '@infrastructure/mocks/MockApiAdapter';
 import { MockAuthAdapter } from '@infrastructure/mocks/MockAuthAdapter';
 import { MockAuthFlowAdapter } from '@infrastructure/mocks/MockAuthFlowAdapter';
 import { MockInvitationAdapter } from '@infrastructure/mocks/MockInvitationAdapter';
 import { MockTenantAdapter } from '@infrastructure/mocks/MockTenantAdapter';
+import { MockTenantSettingsAdapter } from '@infrastructure/mocks/MockTenantSettingsAdapter';
 import { BrowserLocaleStorage } from '@infrastructure/storage/BrowserLocaleStorage';
 import { BrowserThemeStorage } from '@infrastructure/storage/BrowserThemeStorage';
 
@@ -31,6 +36,7 @@ export interface AppContainerOverrides {
   readonly authFlowPort?: AuthFlowPort;
   readonly invitationPort?: InvitationPort;
   readonly tenantPort?: TenantPort;
+  readonly tenantSettingsPort?: TenantSettingsPort;
   readonly themeStorage?: ThemeStoragePort;
   readonly localeStorage?: LocaleStoragePort;
 }
@@ -42,6 +48,7 @@ export interface AppContainer {
     readonly authFlow: AuthFlowPort;
     readonly invitation: InvitationPort;
     readonly tenant: TenantPort;
+    readonly tenantSettings: TenantSettingsPort;
     readonly themeStorage: ThemeStoragePort;
     readonly localeStorage: LocaleStoragePort;
   };
@@ -57,6 +64,9 @@ export interface AppContainer {
   readonly resolveInvitation: ResolveInvitationUseCase;
   readonly acceptInvitation: AcceptInvitationUseCase;
   readonly declineInvitation: DeclineInvitationUseCase;
+  readonly getTenantSettings: GetTenantSettingsUseCase;
+  readonly updateTenantProfile: UpdateTenantProfileUseCase;
+  readonly manageAllowedOrigins: ManageAllowedOriginsUseCase;
 }
 
 export function createContainer(overrides: AppContainerOverrides = {}): AppContainer {
@@ -65,6 +75,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
   const authFlow = overrides.authFlowPort ?? new MockAuthFlowAdapter();
   const invitation = overrides.invitationPort ?? new MockInvitationAdapter();
   const tenant = overrides.tenantPort ?? new MockTenantAdapter();
+  const tenantSettings = overrides.tenantSettingsPort ?? new MockTenantSettingsAdapter();
   const themeStorage = overrides.themeStorage ?? new BrowserThemeStorage();
   const localeStorage = overrides.localeStorage ?? new BrowserLocaleStorage();
 
@@ -75,6 +86,7 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
       authFlow,
       invitation,
       tenant,
+      tenantSettings,
       themeStorage,
       localeStorage,
     },
@@ -90,6 +102,9 @@ export function createContainer(overrides: AppContainerOverrides = {}): AppConta
     resolveInvitation: new ResolveInvitationUseCase(invitation),
     acceptInvitation: new AcceptInvitationUseCase(invitation),
     declineInvitation: new DeclineInvitationUseCase(invitation),
+    getTenantSettings: new GetTenantSettingsUseCase(tenantSettings),
+    updateTenantProfile: new UpdateTenantProfileUseCase(tenantSettings),
+    manageAllowedOrigins: new ManageAllowedOriginsUseCase(tenantSettings),
   };
 }
 

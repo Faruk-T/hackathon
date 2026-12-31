@@ -19,6 +19,7 @@ export interface TenantContextValue {
   readonly isCurrentOriginAllowed: boolean;
   readonly currentOrigin: string;
   readonly switchTenant: (slug: string) => Tenant;
+  readonly refreshActiveTenant: (updated: Tenant) => void;
 }
 
 const TenantContext = createContext<TenantContextValue | null>(null);
@@ -48,8 +49,8 @@ export function TenantProvider({
   const switcher = switchUseCase ?? appContainer.switchTenant;
   const currentOrigin = originOverride ?? readCurrentOrigin();
 
+  const [tenants, setTenants] = useState<readonly Tenant[]>(() => resolver.listAvailable());
   const [activeTenant, setActiveTenant] = useState<Tenant>(() => resolver.execute(currentOrigin));
-  const tenants = useMemo(() => resolver.listAvailable(), [resolver]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -60,11 +61,34 @@ export function TenantProvider({
 
   const switchTenant = useCallback(
     (slug: string): Tenant => {
+      const normalized = slug.trim().toLowerCase();
+      const inState = tenants.find((item) => item.slug.toLowerCase() === normalized);
+      if (inState) {
+        try {
+          switcher.execute(slug);
+        } catch {
+          appContainer.ports.tenant.saveActiveTenantSlug(inState.slug);
+        }
+        setActiveTenant(inState);
+        return inState;
+      }
+
       const next = switcher.execute(slug);
       setActiveTenant(next);
       return next;
     },
-    [switcher],
+    [appContainer.ports.tenant, switcher, tenants],
+  );
+
+  const refreshActiveTenant = useCallback(
+    (updated: Tenant) => {
+      setTenants((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item)),
+      );
+      setActiveTenant((prev) => (prev.id === updated.id ? updated : prev));
+      appContainer.ports.tenant.saveActiveTenantSlug(updated.slug);
+    },
+    [appContainer.ports.tenant],
   );
 
   const isCurrentOriginAllowed = useMemo(
@@ -79,8 +103,16 @@ export function TenantProvider({
       isCurrentOriginAllowed,
       currentOrigin,
       switchTenant,
+      refreshActiveTenant,
     }),
-    [activeTenant, currentOrigin, isCurrentOriginAllowed, switchTenant, tenants],
+    [
+      activeTenant,
+      currentOrigin,
+      isCurrentOriginAllowed,
+      refreshActiveTenant,
+      switchTenant,
+      tenants,
+    ],
   );
 
   return <TenantContext.Provider value={value}>{children}</TenantContext.Provider>;

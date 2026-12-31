@@ -1,5 +1,6 @@
 import { AUTH_MESSAGES_EN } from '@infrastructure/i18n/auth.en';
 import { INVITE_MESSAGES_EN } from '@infrastructure/i18n/invite.en';
+import { TENANT_MESSAGES_EN } from '@infrastructure/i18n/tenant.en';
 import type { TranslationDictionary } from '@infrastructure/i18n/messages.tr';
 
 export const MESSAGES_EN: TranslationDictionary = {
@@ -67,4 +68,5 @@ export const MESSAGES_EN: TranslationDictionary = {
   'footer.architectureNote': 'Clean Architecture · SOLID · truncgil-uxigl Liquid Glass · Zero Client Secrets',
   ...AUTH_MESSAGES_EN,
   ...INVITE_MESSAGES_EN,
+  ...TENANT_MESSAGES_EN,
 };

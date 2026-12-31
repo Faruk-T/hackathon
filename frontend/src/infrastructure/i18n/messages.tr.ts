@@ -1,5 +1,6 @@
 import { AUTH_MESSAGES_TR } from '@infrastructure/i18n/auth.tr';
 import { INVITE_MESSAGES_TR } from '@infrastructure/i18n/invite.tr';
+import { TENANT_MESSAGES_TR } from '@infrastructure/i18n/tenant.tr';
 
 export const MESSAGES_TR = {
   'brand.title': 'Truncgil Hackathon',
@@ -66,6 +67,7 @@ export const MESSAGES_TR = {
   'footer.architectureNote': 'Clean Architecture · SOLID · truncgil-uxigl Liquid Glass · Sıfır İstemci Sırrı',
   ...AUTH_MESSAGES_TR,
   ...INVITE_MESSAGES_TR,
+  ...TENANT_MESSAGES_TR,
 } as const;
 
 export type TranslationKey = keyof typeof MESSAGES_TR;
